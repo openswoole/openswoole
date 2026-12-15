@@ -19,7 +19,7 @@ class Request extends Message implements RequestInterface
 
     private UriInterface $uri;
 
-    private ?string $requestTarget;
+    private ?string $requestTarget = null;
 
     public function __construct($uri, ?string $method = null, $body = null, array $headers = [], string $protocolVersion = '1.1')
     {
