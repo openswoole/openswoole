@@ -29,4 +29,10 @@ class RequestTest extends RequestIntegrationTest
     {
         return new Request('/', 'GET');
     }
+
+    public function testGetRequestTargetWithoutExplicitTargetDoesNotThrow(): void
+    {
+        $request = new Request('/api/v1?foo=bar', 'POST');
+        self::assertSame('/api/v1?foo=bar', $request->getRequestTarget());
+    }
 }
