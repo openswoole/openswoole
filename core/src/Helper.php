@@ -87,6 +87,11 @@ class Helper
             $user_workers .= "openswoole_user_workers_start_seconds{worker_id=\"{$stat['worker_id']}\"} {$stat['start_seconds']}\n";
         }
 
+        $event_loop_lag = self::eventLoopLagMetrics('openswoole', [$stats])
+            . self::eventLoopLagMetrics('openswoole_event_workers', $stats['event_workers'], 'worker_id')
+            . self::eventLoopLagMetrics('openswoole_task_workers', $stats['task_workers'], 'worker_id')
+            . self::eventLoopLagMetrics('openswoole_reactor_threads', $stats['reactor_threads'] ?? [], 'reactor_id');
+
         return "# TYPE openswoole_info gauge\n"
                 . "openswoole_info{version=\"{$stats['version']}\"} 1\n"
                 . "# TYPE openswoole_up gauge\n"
@@ -130,7 +135,27 @@ class Helper
                 . "# TYPE openswoole_worker_vm_resource_num gauge\n"
                 . "openswoole_worker_vm_resource_num {$stats['worker_vm_resource_num']}\n"
                 . "# TYPE openswoole_worker_memory_usage gauge\n"
-                . "openswoole_worker_memory_usage {$stats['worker_memory_usage']}\n{$event_workers}{$task_workers}{$user_workers}"
+                . "openswoole_worker_memory_usage {$stats['worker_memory_usage']}\n{$event_workers}{$task_workers}{$user_workers}{$event_loop_lag}"
                 . '# EOF';
+    }
+
+    private static function eventLoopLagMetrics(string $prefix, array $stats, ?string $label = null): string
+    {
+        $metrics = '';
+        foreach (['event_loop_lag_ms', 'event_loop_lag_max_ms', 'event_loop_lag_avg_ms'] as $field) {
+            $name    = "{$prefix}_{$field}";
+            $samples = '';
+            foreach ($stats as $stat) {
+                if (!isset($stat[$field])) {
+                    continue;
+                }
+                $labels = $label === null ? '' : "{{$label}=\"{$stat[$label]}\"}";
+                $samples .= "{$name}{$labels} {$stat[$field]}\n";
+            }
+            if ($samples !== '') {
+                $metrics .= "# TYPE {$name} gauge\n" . $samples;
+            }
+        }
+        return $metrics;
     }
 }

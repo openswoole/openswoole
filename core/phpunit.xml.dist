@@ -4,6 +4,9 @@
 <!--         <testsuite name="default">
             <directory suffix="Test.php">tests/unit</directory>
         </testsuite> -->
+        <testsuite name="helper">
+            <directory>./tests/Helper/</directory>
+        </testsuite>
         <testsuite name="psr">
             <directory>./tests/Psr/</directory>
         </testsuite>
